@@ -1,11 +1,16 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, File, HTTPException, UploadFile
 import uvicorn
 import pandas as pd
-from models import risk_level, unknown
+from models import risk_level, unknown, create_table
 
 
 app = FastAPI()
 
+@asynccontextmanager
+async def lifespan():
+    create_table()
+    yield
 
 @app.post("/upload")
 def create_file(file: UploadFile = File(...)):
@@ -14,7 +19,7 @@ def create_file(file: UploadFile = File(...)):
     df = pd.read_csv("weapons_list.csv")
     df = risk_level(df)
     df = unknown(df)
-    return {"weapon": file.file}
+    return {"status": "success", "inserted_records":20}
  
 
     
